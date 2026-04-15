@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <ul class="list"></ul>
+    <button class="add">추가</button>
+    <script>
+      const list = document.querySelector(".list");
+      const btn = document.querySelector(".add");
+      const url =
+        "https://raw.githubusercontent.com/wapj/jsbackend/main/movieinfo.json";
+      btn.addEventListener("click", () => {
+        fetch(url)
+          .then((res) => res.json())
+          .catch((e) => console.log("요청 실패: ", e.message))
+          .then((data) => {
+            if (!data || !data.articleList || data.articleList.length === 0) {
+              throw new Error("데이터 없음");
+            }
+            return data.articleList;
+          })
+          .catch((err) => console.log("[에러 발생] ", err.message))
+          .then((articles) =>
+            articles.map((article, idx) => ({
+              title: article.title,
+              rank: idx + 1,
+            })),
+          )
+          .then((article) => {
+            for (let movie of article) {
+              const li = document.createElement("li");
+              li.textContent = `[${movie.rank}위] ${movie.title}`;
+              list.appendChild(li);
+            }
+          })
+          .catch((e) => console.log("[에러에러 : ]", e.message));
+      });
+    </script>
+  </body>
+</html>
